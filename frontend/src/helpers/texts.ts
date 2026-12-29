@@ -40,7 +40,7 @@ export function stageName(stage: Referee_StageJson): string {
 export function commandName(type: Command_TypeJson): string {
   switch (type) {
     case 'HALT':
-      return 'Halt 终止'
+      return 'Halt 中止'
     case 'STOP':
       return 'Stop 停止'
     case 'NORMAL_START':
@@ -66,7 +66,7 @@ export function commandName(type: Command_TypeJson): string {
 export function gameStateName(type: GameState_TypeJson): string {
   switch (type) {
     case 'HALT':
-      return "Halt"
+      return "Halt 中止"
     case 'STOP':
       return "Stop"
     case 'RUNNING':
@@ -88,13 +88,13 @@ export function gameStateName(type: GameState_TypeJson): string {
 }
 
 export const gameEventNames = new Map<GameEvent_TypeJson, string>([
-  ['BALL_LEFT_FIELD_TOUCH_LINE', "球从边线出界"],
-  ['BALL_LEFT_FIELD_GOAL_LINE', "球从球门线出界"],
+  ['BALL_LEFT_FIELD_TOUCH_LINE', "边线出界"],
+  ['BALL_LEFT_FIELD_GOAL_LINE', "底线出界"],
   ['AIMLESS_KICK', "无意义射门"],
-  ['ATTACKER_TOO_CLOSE_TO_DEFENSE_AREA', "机器人到对方禁区距离过短"],
-  ['DEFENDER_IN_DEFENSE_AREA', "非守门员完全进入己方禁区内触球"],
+  ['ATTACKER_TOO_CLOSE_TO_DEFENSE_AREA', "距对方禁区过近"],
+  ['DEFENDER_IN_DEFENSE_AREA', "非守门员禁区触球"],
   ['DEFENDER_IN_DEFENSE_AREA_PARTIALLY', "非守门员部分进入己方禁区内触球"],
-  ['BOUNDARY_CROSSING', "机器人将球踢出场外"],
+  ['BOUNDARY_CROSSING', "将球踢出边界"],
   ['KEEPER_HELD_BALL', "守门员清球超时"],
   ['BOT_DRIBBLED_BALL_TOO_FAR', "带球过度"],
   ['BOT_PUSHED_BOT', "机器人推挤"],
@@ -107,7 +107,7 @@ export const gameEventNames = new Map<GameEvent_TypeJson, string>([
   ['BOT_KICKED_BALL_TOO_FAST', "球速过快"],
   ['BOT_CRASH_UNIQUE', "机器人碰撞"],
   ['BOT_CRASH_DRAWN', "机器人相互碰撞"],
-  ['DEFENDER_TOO_CLOSE_TO_KICK_POINT', "机器人离开球点过近"],
+  ['DEFENDER_TOO_CLOSE_TO_KICK_POINT', "防守方离球过近"],
   ['BOT_TOO_FAST_IN_STOP', "机器人在停止阶段超速"],
   ['BOT_INTERFERED_PLACEMENT', "机器人干扰放球"],
   ['POSSIBLE_GOAL', "待确认的进球"],
@@ -118,14 +118,14 @@ export const gameEventNames = new Map<GameEvent_TypeJson, string>([
   ['PENALTY_KICK_FAILED', "点球失败"],
   ['NO_PROGRESS_IN_GAME', "僵持状态"],
   ['PLACEMENT_FAILED', "放球失败"],
-  ['MULTIPLE_CARDS', "因多次受牌获得红牌"],
-  ['MULTIPLE_FOULS', "因多次犯规获得黄牌"],
-  ['BOT_SUBSTITUTION', "机器人更换"],
+  ['MULTIPLE_CARDS', "累计黄牌"],
+  ['MULTIPLE_FOULS', "累计犯规"],
+  ['BOT_SUBSTITUTION', "更换机器人"],
   ['EXCESSIVE_BOT_SUBSTITUTION', "更换机器人次数过多"],
   ['TOO_MANY_ROBOTS', "场上存在过多机器人"],
-  ['CHALLENGE_FLAG', "提出异议"],
-  ['CHALLENGE_FLAG_HANDLED', "异议已受理"],
-  ['EMERGENCY_STOP', "紧急停止"],
+  ['CHALLENGE_FLAG', "发起判决挑战"],
+  ['CHALLENGE_FLAG_HANDLED', "判决挑战已处理"],
+  ['EMERGENCY_STOP', "紧急暂停"],
   ['UNSPORTING_BEHAVIOR_MINOR', "违反体育精神的行为(轻微)"],
   ['UNSPORTING_BEHAVIOR_MAJOR', "违反体育精神的行为(严重)"],
 ])
@@ -151,7 +151,7 @@ export function matchTypeName(matchType: MatchTypeJson): string {
 export function continueActionLabel(type: ContinueAction_TypeJson, nextCommand?: CommandJson): string {
   switch (type) {
     case 'HALT':
-      return 'Halt 终止'
+      return 'Halt 中止'
     case 'RESUME_FROM_HALT':
       return '恢复 (Halt -> Stop)'
     case 'STOP_GAME':
@@ -175,7 +175,7 @@ export function continueActionLabel(type: ContinueAction_TypeJson, nextCommand?:
     case 'TIMEOUT_STOP':
       return 'Timeout Stop 暂停结束'
     case 'BOT_SUBSTITUTION':
-      return 'Start Bot Substitution 开始机器人更换'
+      return 'Robot Substitution 更换机器人'
     case 'NEXT_STAGE':
       return 'Next Stage 下一阶段'
     case 'END_GAME':
@@ -187,9 +187,9 @@ export function continueActionLabel(type: ContinueAction_TypeJson, nextCommand?:
     case 'NORMAL_START':
       return 'Normal Start 标准开始'
     case 'CHALLENGE_ACCEPT':
-      return 'Accept Challenge 接受异议'
+      return 'Accept Challenge 挑战成功（原判有误）'
     case 'CHALLENGE_REJECT':
-      return 'Reject Challenge'
+      return 'Reject Challenge 挑战失败（维持原判）'
     case 'TYPE_UNKNOWN':
       return '无法识别的指令'
   }
