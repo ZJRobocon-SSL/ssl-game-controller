@@ -85,7 +85,7 @@ func (e *Engine) nextActions() (actions []*ContinueAction, hints []*ContinueHint
 		)
 		if e.teamDoingBotSubstitution() {
 			continueFromHalt.ContinuationIssues = append(continueFromHalt.ContinuationIssues,
-				"机器人更换中 Robot substitution in progress")
+				"正在更换机器人 Robot substitution in progress")
 		}
 
 		if e.currentState.MatchType == nil || *e.currentState.MatchType == state.MatchType_UNKNOWN_MATCH {
