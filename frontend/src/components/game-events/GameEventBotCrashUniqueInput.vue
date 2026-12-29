@@ -29,13 +29,13 @@ const createGameEvent = () => {
     </q-item-label>
 
     <TeamItem v-model="details.byTeam" label="队伍"/>
-    <NumberItem v-model="details.violator" label="违规方车号"/>
-    <NumberItem v-model="details.victim" label="受害方车号"/>
-    <NumberItem v-model="details.crashSpeed" label="碰撞速度"/>
-    <NumberItem v-model="details.speedDiff" label="速度差"/>
-    <NumberItem v-model="details.crashAngle" label="碰撞角度"/>
+    <NumberItem v-model="details.violator" label="犯规机器人 ID"/>
+    <NumberItem v-model="details.victim" label="被犯规机器人 ID"/>
+    <NumberItem v-model="details.crashSpeed" label="碰撞速度（m/s）"/>
+    <NumberItem v-model="details.speedDiff" label="速度差（m/s）"/>
+    <NumberItem v-model="details.crashAngle" label="碰撞角度（rad）"/>
     <LocationItem v-model="details.location"/>
 
-    <ButtonItem label="创建" @click="createGameEvent"/>
+    <ButtonItem label="创建事件" @click="createGameEvent"/>
   </q-list>
 </template>

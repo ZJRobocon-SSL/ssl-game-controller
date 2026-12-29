@@ -63,6 +63,6 @@ const createGameEvent = () => {
 
     <ToggleItem label="待确认的进球" v-model="possibleGoal"/>
 
-    <ButtonItem label="创建" @click="createGameEvent"/>
+    <ButtonItem label="创建事件" @click="createGameEvent"/>
   </q-list>
 </template>

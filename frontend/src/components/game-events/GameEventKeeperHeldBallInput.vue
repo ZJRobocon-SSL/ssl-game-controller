@@ -30,8 +30,8 @@ const createGameEvent = () => {
 
     <TeamItem v-model="details.byTeam" label="队伍"/>
     <LocationItem v-model="details.location"/>
-    <NumberItem v-model="details.duration" label="持续时间"/>
+    <NumberItem v-model="details.duration" label="持续时间（s）"/>
 
-    <ButtonItem label="创建" @click="createGameEvent"/>
+    <ButtonItem label="创建事件" @click="createGameEvent"/>
   </q-list>
 </template>

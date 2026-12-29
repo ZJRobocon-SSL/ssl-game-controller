@@ -12,8 +12,8 @@ const byTeam = ref<TeamJson>('YELLOW')
 const reason = ref<string>("")
 
 const gameEventTypeOptions = [
-  {label: 'minor', value: 'UNSPORTING_BEHAVIOR_MINOR'},
-  {label: 'major', value: 'UNSPORTING_BEHAVIOR_MAJOR'},
+  {label: '轻微', value: 'UNSPORTING_BEHAVIOR_MINOR'},
+  {label: '严重', value: 'UNSPORTING_BEHAVIOR_MAJOR'},
 ]
 
 const constructGameEvent = (): GameEventJson | undefined => {
@@ -72,6 +72,6 @@ const createGameEvent = () => {
     <TeamItem v-model="byTeam" label="队伍"/>
     <TextItem v-model="reason" label="原因"/>
 
-    <ButtonItem label="创建" @click="createGameEvent"/>
+    <ButtonItem label="创建事件" @click="createGameEvent"/>
   </q-list>
 </template>

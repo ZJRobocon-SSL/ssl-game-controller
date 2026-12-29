@@ -30,11 +30,11 @@ const createGameEvent = () => {
     </q-item-label>
 
     <TeamItem v-model="details.byTeam" label="队伍"/>
-    <NumberItem v-model="details.byBot" label="机器人"/>
-    <NumberItem v-model="details.initialBallSpeed" label="初始球速"/>
+    <NumberItem v-model="details.byBot" label="机器人 ID"/>
+    <NumberItem v-model="details.initialBallSpeed" label="初始球速（m/s）"/>
     <ToggleItem v-model="details.chipped" label="是否挑射"/>
     <LocationItem v-model="details.location"/>
 
-    <ButtonItem label="创建" @click="createGameEvent"/>
+    <ButtonItem label="创建事件" @click="createGameEvent"/>
   </q-list>
 </template>

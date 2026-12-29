@@ -16,7 +16,7 @@ const location = ref<Vector2Json>()
 
 const gameEventTypeOptions = [
   {label: '边线出界', value: 'BALL_LEFT_FIELD_TOUCH_LINE'},
-  {label: '球门线出界', value: 'BALL_LEFT_FIELD_GOAL_LINE'},
+  {label: '底线出界', value: 'BALL_LEFT_FIELD_GOAL_LINE'},
   {label: '无意义射门', value: 'AIMLESS_KICK'},
 ]
 
@@ -78,10 +78,10 @@ const createGameEvent = () => {
       </q-item-section>
     </q-item>
 
-    <TeamItem v-model="byTeam" label="出界方"/>
-    <NumberItem v-model="byBot" label="机器人"/>
+    <TeamItem v-model="byTeam" label="最后触球队伍"/>
+    <NumberItem v-model="byBot" label="机器人 ID"/>
     <LocationItem v-model="location"/>
 
-    <ButtonItem label="创建" @click="createGameEvent"/>
+    <ButtonItem label="创建事件" @click="createGameEvent"/>
   </q-list>
 </template>
