@@ -2,12 +2,18 @@ import type {SubscriptionCallbackMutation} from "pinia";
 import {defineStore} from "pinia";
 import type {UnwrapRef} from "vue";
 
+export const themes = {
+  light: '新版浅色',
+  classic: '经典浅色',
+  dark: '深色',
+} as const
+
 interface UiState {
   matchTeamSettingsExpanded: boolean,
   teamDetailsFoulsExpanded: boolean,
   teamDetailsYellowCardsExpanded: boolean,
   teamDetailsRedCardsExpanded: boolean,
-  darkMode?: boolean,
+  theme: keyof typeof themes,
   rightDrawerWidth: number,
   leftDrawerWidth: number,
   leftDrawerOpen: boolean,
@@ -16,13 +22,13 @@ interface UiState {
 }
 
 export const useUiStateStore = defineStore('uiState', {
-  state: () => {
+  state: (): UiState => {
     const defaultState: UiState = {
       matchTeamSettingsExpanded: false,
       teamDetailsFoulsExpanded: true,
       teamDetailsYellowCardsExpanded: true,
       teamDetailsRedCardsExpanded: true,
-      darkMode: undefined,
+      theme: 'light',
       rightDrawerWidth: 400,
       leftDrawerWidth: 300,
       leftDrawerOpen: false,
@@ -31,7 +37,9 @@ export const useUiStateStore = defineStore('uiState', {
     }
     const storedData = localStorage.getItem('ui-state')
     if (storedData) {
-      return {...defaultState, ...JSON.parse(storedData)}
+      const {darkMode, theme, ...stored} = JSON.parse(storedData) ?? {}
+      const selected = Object.hasOwn(themes, theme) ? theme : darkMode === true ? 'dark' : 'light'
+      return {...defaultState, ...stored, theme: selected}
     }
     return defaultState
   },
