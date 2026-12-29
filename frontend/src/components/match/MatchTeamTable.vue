@@ -75,7 +75,7 @@ const penaltyAttempts = (team: TeamJson) => {
             {{ activeCards(team) }} &rArr; {{ maxBots(team) }}
           </q-item-label>
           <q-item-label caption>
-            生效牌数 &rArr; 最大机器人数
+            生效牌数 &rArr; 允许上场数量
           </q-item-label>
         </q-item-section>
       </q-item>
@@ -97,7 +97,7 @@ const penaltyAttempts = (team: TeamJson) => {
             {{ penaltyAttempts(team) }}
           </q-item-label>
           <q-item-label caption>
-            尝试点球次数
+            已罚点球次数
           </q-item-label>
         </q-item-section>
       </q-item>

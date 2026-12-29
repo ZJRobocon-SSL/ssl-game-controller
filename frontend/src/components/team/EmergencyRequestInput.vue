@@ -27,7 +27,7 @@ const onChange = (newValue: boolean) => {
 <template>
   <ToggleInput
     :modelValue="model"
-    label="紧急停止请求"
+    label="紧急暂停请求"
     @update:model-value="onChange"
   />
 </template>

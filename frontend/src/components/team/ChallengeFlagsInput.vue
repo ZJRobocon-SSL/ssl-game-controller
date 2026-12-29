@@ -30,7 +30,7 @@ const updateValue = (value: number | undefined) => {
 <template>
   <NumberInput
     :modelValue="model"
-    label="剩余质疑次数"
+    label="剩余挑战次数"
     @update:model-value="updateValue"
   />
 </template>

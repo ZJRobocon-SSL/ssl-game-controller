@@ -162,7 +162,7 @@ function configChangeTitle(config: Change_UpdateConfigJson): string {
   } else if (config.division !== undefined && config.division !== 'DIV_UNKNOWN') {
     return `组别: ${config.division}`
   } else if (config.maxRobotsPerTeam !== undefined) {
-    return `最大机器人数量: ${config.maxRobotsPerTeam}`
+    return `每队机器人数量上限: ${config.maxRobotsPerTeam}`
   } else if (config.matchType !== undefined) {
     return `比赛类型: ${config.matchType}`
   }
@@ -175,7 +175,7 @@ function teamStateChangeTitle(change: Change_UpdateTeamStateJson): string {
   } else if (change.goals !== undefined) {
     return `进球数: ${change.goals}`
   } else if (change.goalkeeper !== undefined) {
-    return `守门员: ${change.goalkeeper}`
+    return `守门员 ID: ${change.goalkeeper}`
   } else if (change.timeoutsLeft !== undefined) {
     return `Timeouts 剩余次数: ${change.timeoutsLeft}`
   } else if (change.timeoutTimeLeft !== undefined) {
@@ -186,16 +186,16 @@ function teamStateChangeTitle(change: Change_UpdateTeamStateJson): string {
     }
     return "Goal is on negative half"
   } else if (change.ballPlacementFailures !== undefined) {
-    return `放球失败次数: ${change.ballPlacementFailures}`
+    return `自动放球失败次数: ${change.ballPlacementFailures}`
   } else if (change.canPlaceBall !== undefined) {
-    return `可以放球: ${change.canPlaceBall}`
+    return `允许自动放球: ${change.canPlaceBall}`
   } else if (change.challengeFlagsLeft !== undefined) {
-    return `剩余质疑次数: ${change.challengeFlagsLeft}`
+    return `剩余挑战次数: ${change.challengeFlagsLeft}`
   } else if (change.requestsBotSubstitution !== undefined) {
     if (change.requestsBotSubstitution) {
       return "请求更换机器人"
     }
-    return "取消更换机器人请求"
+    return "取消机器人更换请求"
   } else if (change.requestsTimeout !== undefined) {
     if (change.requestsTimeout) {
       return "timeout 请求"
@@ -203,14 +203,14 @@ function teamStateChangeTitle(change: Change_UpdateTeamStateJson): string {
     return "取消 timeout 请求"
   } else if (change.requestsChallenge !== undefined) {
     if (change.requestsChallenge) {
-      return "请求质疑"
+      return "请求判决挑战"
     }
-    return "取消质疑请求"
+    return "取消判决挑战请求"
   } else if (change.requestsEmergencyStop !== undefined) {
     if (change.requestsEmergencyStop) {
-      return "请求紧急停止"
+      return "请求紧急暂停"
     }
-    return "取消紧急停止请求"
+    return "取消紧急暂停请求"
   } else if (change.yellowCard !== undefined) {
     const timeRemaining = formatDurationJson(change.yellowCard.timeRemaining!)
     return `修改黄牌 ${change.yellowCard.id} (剩余 ${timeRemaining} 秒)`

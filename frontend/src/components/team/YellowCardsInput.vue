@@ -41,7 +41,7 @@ const removeCard = (cardId?: number) => {
     <thead>
     <tr>
       <th class="text-left" scope="col">原因</th>
-      <th class="text-center" scope="col">剩余持续时间</th>
+      <th class="text-center" scope="col">黄牌剩余时间</th>
       <th class="text-center" scope="col"></th>
     </tr>
     </thead>

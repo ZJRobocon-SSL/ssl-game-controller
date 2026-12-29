@@ -31,7 +31,7 @@ const onChange = (newValue: boolean) => {
 <template>
   <ToggleInput
     :modelValue="model"
-    label="执行放球"
+    label="允许自动放球"
     :disable="disable"
     @update:model-value="onChange"
   />

@@ -24,7 +24,7 @@ const updateValue = (value: number | undefined) => {
 <template>
   <NumberInput
       :modelValue="model"
-      label="最大机器人数量"
+      label="每队机器人数量上限"
       @update:model-value="updateValue"
   />
 </template>
