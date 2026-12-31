@@ -1,194 +1,129 @@
-[![CircleCI](https://circleci.com/gh/RoboCup-SSL/ssl-game-controller/tree/master.svg?style=svg)](https://circleci.com/gh/RoboCup-SSL/ssl-game-controller/tree/master)
-[![Go Report Card](https://goreportcard.com/badge/github.com/RoboCup-SSL/ssl-game-controller?style=flat-square)](https://goreportcard.com/report/github.com/RoboCup-SSL/ssl-game-controller)
-[![Go Doc](https://img.shields.io/badge/godoc-reference-blue.svg?style=flat-square)](https://godoc.org/github.com/RoboCup-SSL/ssl-game-controller)
-[![Release](https://img.shields.io/github/release/RoboCup-SSL/ssl-game-controller.svg?style=flat-square)](https://github.com/RoboCup-SSL/ssl-game-controller/releases/latest)
-[![Coverage](https://img.shields.io/badge/coverage-report-blue.svg)](https://circleci.com/api/v1.1/project/github/RoboCup-SSL/ssl-game-controller/latest/artifacts/0/coverage?branch=master)
-
 # ssl-game-controller
 
-本项目 Fork 自 [RoboCup-SSL/ssl-game-controller](https://github.com/RoboCup-SSL/ssl-game-controller)，对裁判盒进行了汉化处理，便于大家使用
+本项目是 [RoboCup-SSL/ssl-game-controller](https://github.com/RoboCup-SSL/ssl-game-controller) 的中文版本，适用于浙江省大学生机器人竞赛小型足球机器人赛道与中国机器人大赛暨RoboCup世界杯中国赛小型组。
 
-本地 `master` 跟踪 [ZJRobocon-SSL](https://github.com/ZJRobocon-SSL/ssl-game-controller) 的主分支，`dev` 用于集成开发。`2025zjrobocon` 保留 2025 年省赛版本。
+ssl-game-controller（简称 GC，俗称裁判盒）用于控制 RoboCup 小型组（SSL）比赛。自 RoboCup 2019 起，它取代了原来的 [ssl-refbox](https://github.com/RoboCup-SSL/ssl-refbox)。
 
-你可以下载 Release 内我提供的二进制文件，也可以拉取项目，使用 `make build` 构建项目，会自动根据平台构建对应的二进制文件，目前仅在 Windows 与 Ubuntu 平台进行测试
+![裁判盒中文界面](./doc/image.png)
 
-![Screenshot of Interface](./doc/image.png)
+## 快速开始
+
+可从 [Releases](https://github.com/ZJRobocon-SSL/ssl-game-controller/releases) 下载对应平台的 `ssl-game-controller`。Linux 和 macOS 用户请先用 `chmod +x 文件名` 添加执行权限。
+
+如需从源码启动，请先按[开发与构建](#开发与构建)中的说明安装依赖，再在仓库根目录运行：
+
+```bash
+make run
+```
+
+启动后，使用浏览器打开 [http://localhost:8081](http://localhost:8081) 进入裁判界面。推荐使用 Chrome。
+
+如需在其他机器上运行，可用 `make build` 构建目标平台的可执行文件，再从 `bin/` 目录复制到目标机器。程序已包含前端和后端，运行时无需安装 Go 或 Node.js。
 
 ## 配置参赛队伍
 
-在 `engine.yaml` 的 `teams` 列表中填写参赛队名。
+首次启动时，裁判盒会在当前工作目录下生成 `config/`。下次启动时，请从同一目录运行程序，以便沿用配置。
 
-## Usage
+- **本地添加队伍**：在 `config/engine.yaml` 的 `teams` 列表中添加队名。
+- **加入默认名单**：将队名添加到 [config.go](internal/app/engine/config.go) 的 `defaultTeams` 列表中，并提交拉取请求（PR）。
 
-If you just want to use this app, simply download the
-latest [release binary](https://github.com/RoboCup-SSL/ssl-game-controller/releases/latest). The binary is
-self-contained. No dependencies are required.
+## 使用 Docker
 
-You can also use pre-build docker images:
-
-```shell script
-docker pull robocupssl/ssl-game-controller
-# Run GC with default configuration
-docker run -p 8081:8081 robocupssl/ssl-game-controller -address :8081
-# Mount local directories
-docker run -p 8081:8081 \
-  # Local config dir
-  -v "$(pwd)"/config:/config \
-  # Local data dir (current state)
-  -v "$(pwd)"/data:/data \
-  robocupssl/ssl-game-controller
-```
-
-The controller will generate a default config to [config/](./config/) on the first start. Afterwards, you can change all
-settings there.
-
-For example, if you want to add a new team name temporarily, you can add it
-to [config/engine.yaml](./config/engine.yaml). If you want to add your team persistently, add it to `defaultTeams`
-in [internal/app/engine/config.go](internal/app/engine/config.go) and create a pull request on GitHub.
-
-### Runtime Requirements
-
-* No software dependencies (except for development, see below)
-* pre-build binaries: 64bit Linux, Windows, OSX
-* A reasonable Web-Browser (mostly tested on Chrome)
-
-### External Runtime Dependencies
-
-[ssl-vision](https://github.com/RoboCup-SSL/ssl-vision) - Receive Geometry packages for correct field dimensions.   
-If not available, make sure to configure the correct dimensions
-in [config/ssl-game-controller.yaml](config/ssl-game-controller.yaml).
-
-tracker-source implementation that produces
-[TrackerWrapperPacket](https://github.com/RoboCup-SSL/ssl-vision/blob/master/src/shared/proto/messages_robocup_ssl_wrapper_tracked.proto) -
-Get ball and robot positions.      
-Required for:
- * Check ball placement progress
- * Check for correct number of robots per team
- * Check if game can continue (ball and robots prepared)
- * Check for "no progress"
- * Check if keeper may be changed via team protocol
-
-The [TIGERs AutoRef](https://github.com/TIGERs-Mannheim/AutoReferee) and
-the [ER-Force AutoRef](https://github.com/robotics-erlangen/autoref) are tracker-source implementations.
-If no tracker-source is available, the above features will not work.
-
-### Reference Clients
-There are some reference clients:
- * [ssl-ref-client](./cmd/ssl-ref-client): A client that receives referee messages
- * [ssl-auto-ref-client](./cmd/ssl-auto-ref-client/README.md): A client that connects to the controller as an autoRef
- * [ssl-team-client](./cmd/ssl-team-client/README.md): A client that connects to the controller as a team
- * [ssl-remote-control-client](./cmd/ssl-remote-control-client/README.md): A client that connects to the controller as a remote-control
- * [ssl-ci-test-client](./cmd/ssl-ci-test-client/README.md): A client that connects to the CI interface of the controller
- 
-### Integration into your own framework
-The game-controller is designed to be integrated into your own AI framework, if you do not want to implement your own controller for testing purposes.
-
-Download the release binary from the Github release and run it from inside your framework.
-You can adapt the `ssl-game-controller.yaml` config file that is generated on first startup,
-like changing the default ports. Some parameters can also be passed via command line.
-Find the available parameters with the `-h` option.
-Make sure to use non-standard ports whenever possible to avoid any interference with a real field setup.
-
-There are three modes that you can run the ssl-game-controller with:
-
-1. `system` (default): Use system time
-2. `vision`: Receive messages from ssl-vision and use the timestamps from these messages as the time source. This is mostly useful, when you produce your own ssl-vision frames from simulation.
-3. `ci`: Connect your software directly to the GC via TCP. You send the current timestamp and tracker packets and will receive the resulting referee message.
-
-It is highly recommended using the `ci` mode when you integrate the GC with your own simulator.
-It has the following advantages:
-
-1. No multicast network traffic is required that might be published to your local network (make sure to unset `network.publish-address`)
-2. You have full control of the data flow. The GC will not do anything asynchronously in the background
-3. You define the time and thus the speed.
-4. You provide the ssl-vision tracking data directly.
-
-If you use external simulators like grSim, you can consider using the `vision` mode instead.
-That way, the game-controller uses the time and speed of the simulator, even if it is not
-running in real time. You then still need to run a tracking-source implementation like an AutoRef
-if you require the additional features described in [External Runtime Dependencies](#External Runtime Dependencies).
-
-When you enable `ci` mode, referee messages will still be published via multicast,
-unless the address is unset (set to an empty string). That way, you can still integrate
-an autoRef or other software. Have a look at [Auto-referee CI](doc/AutoRefCi.md) for details on how to integrate the auto-referees in a CI way as well.
-
-When the `ci` mode is enabled (via `ssl-game-controller.yaml` -> `time-acquisition-mode`),
-a TCP port is opened (default: 10009). The protocol is defined in [proto/ssl_gc_ci.proto](./proto/ssl_gc_ci.proto).
-You send `CiInput` messages and receive `CiOutput` messages. The protocol is the same as for the [team-client](./cmd/ssl-team-client/README.md).
-Each input will produce one or more outputs.
-This is, because some changes will generate multiple messages.
-`CiOutput` messages will also be pushed to the CI client for manual changes from the UI or UI API.
-
-The GC requires some input data, see [External Runtime Dependencies](#External Runtime Dependencies).
-In the `ci` mode, you have to provide the geometry statically in [config/ssl-game-controller.yaml](config/ssl-game-controller.yaml) or send it through `CiInput`.
-The ball and robot positions must be sent with the `CiInput`.
-It is sufficient to fill in the required fields and keep the optional empty.
-
-A small sample test client for the `ci` mode can be found here: [ssl-ci-test-client](./cmd/ssl-ci-test-client/README.md)
-
-If you can not use the `ci` mode, you can alternatively connect to the GC using the UI WebSocket API.
-The API is defined in [proto/ssl_gc_api.proto](./proto/ssl_gc_api.proto) and available at the path `/api/control`
-under the same port as the UI.
-
-#### Examples
- * Integration of the binary: https://github.com/TIGERs-Mannheim/AutoReferee/blob/master/modules/moduli-referee/src/main/java/edu/tigers/sumatra/referee/SslGameControllerProcess.java
- * WebSocket API in Java: https://github.com/TIGERs-Mannheim/AutoReferee/blob/master/modules/moduli-referee/src/main/java/edu/tigers/sumatra/referee/control
-
-## Development
-
-### Requirements
-
-You need to install following dependencies first:
-
-* Go
-* Node
-
-See [.circleci/config.yml](.circleci/config.yml) for compatible versions.
-
-### Frontend
-
-See [frontend/README.md](frontend/README.md)
-
-### Build
-
-Build and install all binaries:
+如需运行汉化版，在本仓库根目录构建并启动镜像：
 
 ```bash
-make install
+make docker-ssl-game-controller
+docker run --rm -p 8081:8081 ssl-game-controller:latest -address :8081
 ```
 
-### Run
+本仓库的 GitHub Actions 会将 `master` 分支的镜像发布到 GHCR。镜像公开后，可直接运行：
 
 ```bash
-go run cmd/ssl-game-controller/main.go
+docker run --rm -p 8081:8081 ghcr.io/zjrobocon-ssl/ssl-game-controller:latest -address :8081
 ```
 
-### Test with autoRefs
+如需保留配置和比赛状态，可分别挂载本地的 `config/` 和 `data/` 目录。请确保容器内的用户有权写入这两个目录。以下示例使用汉化版镜像：
 
-To quickly run the GC together with autoRefs and other popular components, run:
-
-```shell
-docker compose up
+```bash
+mkdir -p config data
+docker run --rm -p 8081:8081 \
+  -v "$(pwd)/config:/config" \
+  -v "$(pwd)/data:/data" \
+  ssl-game-controller:latest -address :8081
 ```
 
-### Update generated protobuf code
+## 场地与追踪数据
 
-Generate the code for the `.proto` files after you've changed anything in a `.proto` file with:
+裁判盒从 [ssl-vision](https://github.com/RoboCup-SSL/ssl-vision) 的几何数据包中读取场地尺寸。如果没有接入 ssl-vision，请在 `config/ssl-game-controller.yaml` 中手动设置场地尺寸。
 
-```shell
-make proto
+以下功能依赖球和机器人的位置数据：
+
+- 检查放球进度。
+- 检查双方在场机器人的数量是否符合规则。
+- 判断球和机器人是否已就位，比赛能否继续。
+- 判断比赛是否出现停滞（No Progress）。
+- 判断是否允许队伍通过通信协议更换守门员。
+
+要启用这些功能，请接入能发送 [TrackerWrapperPacket](https://github.com/RoboCup-SSL/ssl-vision/blob/master/src/shared/proto/messages_robocup_ssl_wrapper_tracked.proto) 的追踪数据源，例如 [TIGERs AutoRef](https://github.com/TIGERs-Mannheim/AutoReferee) 或 [ER-Force AutoRef](https://github.com/robotics-erlangen/autoref)。
+
+## 示例客户端
+
+| 客户端 | 用途 |
+| --- | --- |
+| [ssl-ref-client](cmd/ssl-ref-client) | 接收裁判消息 |
+| [ssl-auto-ref-client](cmd/ssl-auto-ref-client/README.md) | 以自动裁判身份连接裁判盒 |
+| [ssl-team-client](cmd/ssl-team-client/README.md) | 以参赛队伍身份连接裁判盒 |
+| [ssl-remote-control-client](cmd/ssl-remote-control-client/README.md) | 通过遥控接口连接裁判盒 |
+| [ssl-ci-test-client](cmd/ssl-ci-test-client/README.md) | 测试裁判盒的 CI 接口 |
+
+## 集成到 AI 框架或仿真器
+
+可以在自己的框架中启动裁判盒进程，用它控制测试比赛。首次启动后，编辑 `config/ssl-game-controller.yaml` 调整端口等参数。部分参数也可通过命令行传入，运行程序时加上 `-h` 即可查看。测试时建议使用与正式场地不同的端口，以免干扰比赛。
+
+### 选择时间源
+
+在 `config/ssl-game-controller.yaml` 中设置 `time-acquisition-mode`：
+
+| 模式 | 时间来源 | 适用场景 |
+| --- | --- | --- |
+| `system`（默认） | 系统时钟 | 实时比赛 |
+| `vision` | ssl-vision 消息中的时间戳 | grSim 等能输出视觉帧的仿真器 |
+| `ci` | 客户端通过 TCP 发送的时间戳 | 自研仿真器和自动化测试 |
+
+使用 `vision` 模式时，即使仿真器以非实时速度运行，裁判盒也会跟随仿真时间。若要使用[依赖位置数据的功能](#场地与追踪数据)，仍需接入自动裁判等追踪数据源。
+
+自研仿真器推荐使用 `ci` 模式。仿真器可以直接提供追踪数据，控制输入顺序、时间和运行速度，无需等待后台异步处理。默认情况下，裁判盒仍会通过组播发送裁判消息，方便自动裁判等程序接收。如果不需要组播，请将 `network.publish-address` 设为空字符串 `""`。自动裁判的接入方式见 [AutoRef CI 文档](doc/AutoRefCi.md)。
+
+### 通过 TCP 使用 CI 接口
+
+启用 `ci` 模式后，裁判盒默认监听 TCP 端口 `10009`。消息定义见 [ssl_gc_ci.proto](proto/ci/ssl_gc_ci.proto)，消息的封装方式与[队伍客户端](cmd/ssl-team-client/README.md)相同。
+
+1. 在 `config/ssl-game-controller.yaml` 中预设场地几何参数，或通过 `CiInput` 发送。
+2. 通过 `CiInput` 发送当前时间戳以及球和机器人的追踪数据。只需填写必填字段，可选字段可以留空。
+3. 持续读取 `CiOutput` 中的裁判消息。一次输入可能引发多次状态变化，因此会收到一条或多条输出。通过界面或界面 API 手动修改比赛状态时，裁判盒也会主动推送消息。
+
+完整示例见 [ssl-ci-test-client](cmd/ssl-ci-test-client/README.md)。
+
+### 通过 WebSocket 接入
+
+如果无法使用 `ci` 模式，可以通过 Web 界面的 WebSocket API 连接裁判盒。接口与网页共用端口，路径为 `/api/control`，默认地址为 `ws://localhost:8081/api/control`。消息定义见 [ssl_gc_api.proto](proto/api/ssl_gc_api.proto)。
+
+TIGERs AutoRef 提供了两个 Java 示例：[启动裁判盒进程](https://github.com/TIGERs-Mannheim/AutoReferee/blob/master/modules/moduli-referee/src/main/java/edu/tigers/sumatra/referee/SslGameControllerProcess.java)和[调用 WebSocket API](https://github.com/TIGERs-Mannheim/AutoReferee/blob/master/modules/moduli-referee/src/main/java/edu/tigers/sumatra/referee/control)。
+
+## 开发与构建
+
+请先安装 Go、Node.js、npm 和 Make。GitHub Actions 使用 [go.mod](go.mod) 指定的 Go 版本和 Node.js 22，前端开发说明见 [frontend/README.md](frontend/README.md)。
+
+在仓库根目录运行以下命令，构建当前平台的裁判盒。生成的可执行文件位于 `bin/` 目录下。
+
+```bash
+make build
 ```
 
-## Releases
-You can find all published releases on the Releases page
- of this repository. Each release contains pre-built binaries (for major platforms). To get up and running quickly, follow the steps below:
-
-1. Navigate to Releases at https://github.com/RoboCup-SSL/ssl-game-controller/releases.
-
-2. Find the version you want and download the asset labelled something like ssl-game-controller_`<version>`_`<os-arch>`
-
-3. On Linux/MacOS/Windows, open a terminal and run the binary 
-You might need to mark it executable on Linux/Mac: 
-```shell
-chmod +x <file>
-```
+| 命令 | 用途 |
+| --- | --- |
+| `make run` | 构建前端并启动裁判盒 |
+| `make install` | 构建前端并安装所有 Go 命令行程序 |
+| `make test` | 构建前端并运行 Go 测试 |
+| `docker compose up` | 启动裁判盒、自动裁判等组件进行联调 |
+| `make proto` | 修改 `.proto` 文件后，使用 Buf 重新生成代码 |

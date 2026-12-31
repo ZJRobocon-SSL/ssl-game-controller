@@ -1,7 +1,7 @@
-FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS build_node
+FROM --platform=$BUILDPLATFORM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS build_node
 COPY frontend frontend
 WORKDIR frontend
-RUN npm install
+RUN npm ci
 RUN npm run build
 
 FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS build_go
@@ -16,11 +16,13 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
     go build -trimpath -ldflags="-w -s" -o /go/bin/${BINARY_NAME} ./cmd/${BINARY_NAME}
 
+RUN mkdir -p /runtime/config /runtime/data
+
 # Start fresh from a smaller image
 FROM alpine:3@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 ARG BINARY_NAME=ssl-game-controller
 COPY --from=build_go /go/bin/${BINARY_NAME} /app
-RUN mkdir -p /config && chown -R 1000: /config
+COPY --from=build_go --chown=1000:1000 /runtime/ /
 USER 1000
 ENTRYPOINT ["/app"]
 CMD []
