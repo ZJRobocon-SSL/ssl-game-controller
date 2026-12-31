@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed} from 'vue'
+import {computed, watch} from 'vue'
 import MatchStateToolbar from "@/components/MatchStateToolbar.vue";
 import ExternalConnectionStatus from "@/components/ExternalConnectionStatus.vue";
 import StoreUpdateCountStatus from "@/components/StoreUpdateCountStatus.vue";
@@ -7,7 +7,7 @@ import StatusMessageButton from "@/components/match/StatusMessageButton.vue";
 import ManualControlView from "@/views/ManualControlView.vue";
 import ProtocolList from "@/components/protocol/ProtocolList.vue";
 import {useQuasar} from "quasar";
-import {useUiStateStore} from "@/store/uiState";
+import {themes, useUiStateStore} from "@/store/uiState";
 import {useProtocolStore} from "@/store/protocolState";
 
 const uiStore = useUiStateStore()
@@ -20,15 +20,10 @@ const toggleRightDrawer = () => {
   uiStore.rightDrawerOpen = !uiStore.rightDrawerOpen
 }
 const $q = useQuasar()
-const darkMode = computed(() => $q.dark.isActive)
-const toggleDarkMode = () => {
-  $q.dark.toggle()
-  uiStore.darkMode = $q.dark.isActive
-}
-
-if (uiStore.darkMode !== undefined) {
-  $q.dark.set(uiStore.darkMode)
-}
+watch(() => uiStore.theme, theme => {
+  $q.dark.set(theme === 'dark')
+  document.body.classList.toggle('theme-classic', theme === 'classic')
+}, {immediate: true})
 
 const showShortcuts = computed(() => uiStore.showShortcuts)
 const toggleShortcuts = () => {
@@ -84,24 +79,34 @@ const dev = computed(() => {
         <div class="q-mx-md">
           <ExternalConnectionStatus/>
         </div>
-        <q-toggle dense flat round class="q-mx-sm" @click="toggleDarkMode" :model-value="darkMode" color="black">Dark
-        </q-toggle>
+        <q-btn-dropdown flat dense no-caps class="q-mx-sm" icon="palette"
+                        :label="themes[uiStore.theme]" aria-label="切换配色">
+          <q-list>
+            <q-item v-for="(label, theme) in themes" :key="theme" clickable v-close-popup
+                    :active="uiStore.theme === theme" @click="uiStore.theme = theme">
+              <q-item-section>{{ label }}</q-item-section>
+              <q-item-section side>
+                <q-icon v-if="uiStore.theme === theme" name="check" color="primary" size="sm"/>
+              </q-item-section>
+            </q-item>
+          </q-list>
+        </q-btn-dropdown>
         <q-toggle dense flat round class="q-mx-sm" @click="toggleShortcuts" :model-value="showShortcuts" color="black">
-          Show Shortcuts
+          显示快捷键
         </q-toggle>
         <StatusMessageButton/>
         <q-btn dense flat round icon="menu" @click="toggleRightDrawer"/>
       </q-toolbar>
 
       <q-tabs align="left">
-        <q-route-tab to="/" label="Start"/>
-        <q-route-tab to="/match" label="Match"/>
-        <q-route-tab to="/protocol" label="Protocol"/>
-        <q-route-tab to="/manual-control" label="Commands"/>
-        <q-route-tab to="/place-ball" label="Place Ball"/>
-        <q-route-tab to="/game-events" label="Game Events"/>
-        <q-route-tab to="/team-settings" label="Teams"/>
-        <q-route-tab to="/match-settings" label="Settings"/>
+        <q-route-tab to="/" label="开始"/>
+        <q-route-tab to="/match" label="比赛"/>
+        <q-route-tab to="/protocol" label="日志"/>
+        <q-route-tab to="/manual-control" label="指令"/>
+        <q-route-tab to="/place-ball" label="放球"/>
+        <q-route-tab to="/game-events" label="比赛事件"/>
+        <q-route-tab to="/team-settings" label="队伍"/>
+        <q-route-tab to="/match-settings" label="设置"/>
       </q-tabs>
     </q-header>
 

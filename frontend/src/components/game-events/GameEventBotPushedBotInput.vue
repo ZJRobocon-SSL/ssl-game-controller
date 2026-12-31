@@ -24,15 +24,16 @@ const createGameEvent = () => {
 <template>
   <q-list bordered>
     <q-item-label header>
-      {{ gameEventName(gameEvent.type) }}
+      <div>{{ gameEventName(gameEvent.type) }}</div>
+      <div class="text-caption text-grey-7">{{ gameEvent.type }}</div>
     </q-item-label>
 
-    <TeamItem v-model="details.byTeam" label="by team"/>
-    <NumberItem v-model="details.violator" label="violator"/>
-    <NumberItem v-model="details.victim" label="victim"/>
+    <TeamItem v-model="details.byTeam" label="队伍"/>
+    <NumberItem v-model="details.violator" label="犯规机器人 ID"/>
+    <NumberItem v-model="details.victim" label="被犯规机器人 ID"/>
     <LocationItem v-model="details.location"/>
-    <NumberItem v-model="details.pushedDistance" label="pushed distance (m)"/>
+    <NumberItem v-model="details.pushedDistance" label="推挤距离 (米)"/>
 
-    <ButtonItem label="Create" @click="createGameEvent"/>
+    <ButtonItem label="创建事件" @click="createGameEvent"/>
   </q-list>
 </template>

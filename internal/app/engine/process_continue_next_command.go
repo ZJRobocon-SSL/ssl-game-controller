@@ -45,7 +45,7 @@ func (e *Engine) createNextCommandContinueAction(
 		preparationTimeLeft := readyAt.AsTime().Sub(e.timeProvider())
 		if preparationTimeLeft > 0 {
 			actionState = ContinueAction_WAITING
-			continuationIssues = append(continuationIssues, fmt.Sprintf("%.0f s left for preparation", preparationTimeLeft.Seconds()))
+			continuationIssues = append(continuationIssues, fmt.Sprintf("准备时间剩余 %.0f 秒", preparationTimeLeft.Seconds()))
 		} else if actionType == ContinueAction_NEXT_COMMAND || actionType == ContinueAction_NORMAL_START {
 			actionState = ContinueAction_READY_AUTO
 		} else {
@@ -131,10 +131,10 @@ func (e *Engine) readyToContinueKickoff() (issues []string) {
 
 	if len(badRobots) < 3 {
 		for _, robot := range badRobots {
-			issues = append(issues, fmt.Sprintf("Robot %s is not in its own half", robot.Id.PrettyString()))
+			issues = append(issues, fmt.Sprintf("机器人 %s 未位于己方半场", robot.Id.PrettyString()))
 		}
 	} else {
-		issues = append(issues, "Multiple robots are not in their own half")
+		issues = append(issues, "多台机器人未位于己方半场")
 	}
 
 	return issues
@@ -157,19 +157,19 @@ func (e *Engine) readyToContinuePenalty() (issues []string) {
 	}
 	ballToPenaltyPointDist := e.trackerStateGc.Ball.Pos.ToVector2().DistanceTo(penaltyPoint)
 	if ballToPenaltyPointDist > e.gameConfig.BallPlacementTolerance {
-		issues = append(issues, fmt.Sprintf("Ball is %.1f m away from penalty point", ballToPenaltyPointDist))
+		issues = append(issues, fmt.Sprintf("球距点球点 %.1f 米", ballToPenaltyPointDist))
 	}
 
 	keeperId := e.penaltyKeeperId()
 	if keeperId == nil {
-		issues = append(issues, "There is no keeper")
+		issues = append(issues, "未设置守门员")
 		return
 	}
 	keeperPos := e.robotPos(keeperId)
 	if keeperPos == nil {
-		issues = append(issues, "Keeper position is unknown")
+		issues = append(issues, "无法获取守门员位置")
 	} else if !e.posInsideGoal(keeperPos) {
-		issues = append(issues, "Keeper is not inside goal")
+		issues = append(issues, "守门员未在球门规定位置就位")
 	}
 
 	keeperTeamInfo := e.currentState.TeamState[keeperId.Team.String()]
@@ -211,10 +211,10 @@ func (e *Engine) readyToContinuePenalty() (issues []string) {
 
 func (e *Engine) readyToContinueFromStop() (issues []string) {
 	if e.tooManyRobots(state.Team_YELLOW) {
-		issues = append(issues, "Yellow team has too many robots")
+		issues = append(issues, "黄队场上机器人超员")
 	}
 	if e.tooManyRobots(state.Team_BLUE) {
-		issues = append(issues, "Blue team has too many robots")
+		issues = append(issues, "蓝队场上机器人超员")
 	}
 	radius := e.gameConfig.DistanceToBallInStop + robotRadius - distanceThreshold
 	ballPos := e.trackerStateGc.Ball.Pos.ToVector2()
@@ -234,7 +234,7 @@ func (e *Engine) readyToContinueFromStop() (issues []string) {
 		for _, robot := range robotsNearBall {
 			robotsStr = append(robotsStr, robot.Id.PrettyString())
 		}
-		issues = append(issues, fmt.Sprintf("Robots too close to ball: %s", strings.Join(robotsStr, ", ")))
+		issues = append(issues, fmt.Sprintf("以下机器人离球过近：%s", strings.Join(robotsStr, ", ")))
 	}
 	if e.currentState.PlacementPos != nil {
 		ballToPlacementPosDist := e.currentState.PlacementPos.DistanceTo(ballPos)
@@ -245,17 +245,17 @@ func (e *Engine) readyToContinueFromStop() (issues []string) {
 	}
 
 	if e.ballTooCloseToDefenseArea(ballPos) {
-		issues = append(issues, "Ball is too close to a defense area")
+		issues = append(issues, "球距离禁区过近")
 	}
 
 	if math.Abs(ballPos.GetX64()) > e.getGeometry().FieldLength/2 ||
 		math.Abs(ballPos.GetY64()) > e.getGeometry().FieldWidth/2 {
-		issues = append(issues, fmt.Sprintf("Ball is outside of field: x: %.2f m, y: %.2f m",
+		issues = append(issues, fmt.Sprintf("球位于比赛区域外（x = %.2f 米，y = %.2f 米）",
 			ballPos.GetX(), ballPos.GetY()))
 	}
 
 	if !e.trackerStateGc.Ball.IsSteady() {
-		issues = append(issues, "Ball position is not steady")
+		issues = append(issues, "球尚未静止")
 	}
 	return
 }
